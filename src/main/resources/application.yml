@@ -1,0 +1,71 @@
+# ── 所有環境共用的設定 ────────────────────────────────────────────────────────
+
+# 預設啟動「dev」環境（用 H2 記憶體資料庫）
+# 切換成 MySQL：./mvnw spring-boot:run -Dspring-boot.run.profiles=mysql
+spring:
+  profiles:
+    active: dev
+
+  application:
+    name: shoporder
+
+  jpa:
+    # open-in-view=false：防止 JPA Session 在 HTTP 回應結束後才關閉（效能較好，是最佳實踐）
+    open-in-view: false
+
+# ---------- JWT 設定（所有環境一樣）----------
+jwt:
+  secret: shoporder-jwt-secret-key-for-development-only-change-in-production
+  expiration: 86400000   # 24 小時（毫秒）
+
+server:
+  port: 8080
+
+logging:
+  level:
+    org.springframework: INFO
+    org.hibernate.SQL: DEBUG
+    org.hibernate.orm.jdbc.bind: TRACE
+
+---
+# ── dev 環境：H2 記憶體資料庫（快速開發、測試用）────────────────────────────
+spring:
+  config:
+    activate:
+      on-profile: dev
+
+  datasource:
+    url: jdbc:h2:mem:shoporder;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+
+  jpa:
+    hibernate:
+      ddl-auto: create-drop   # 每次啟動重建資料表，關閉時刪除（適合開發）
+    show-sql: false            # SQL 已由 logging.level 控制，這裡關掉避免重複
+
+---
+# ── mysql 環境：連接本機 MySQL（接近正式環境）──────────────────────────────
+spring:
+  config:
+    activate:
+      on-profile: mysql
+
+  datasource:
+    url: jdbc:mysql://localhost:3306/shoporder?useSSL=false&serverTimezone=Asia/Taipei&allowPublicKeyRetrieval=true
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: shoporder
+    password: shoporder123
+
+  jpa:
+    hibernate:
+      ddl-auto: update   # 自動建立或更新資料表，但不刪已有資料（適合持久化開發）
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.MySQLDialect

@@ -1,0 +1,13 @@
+# Maven 編譯產出
+target/
+
+# IDE 設定檔
+.idea/
+*.iml
+.vscode/
+
+# Mac 系統檔
+.DS_Store
+
+# 日誌
+*.log
